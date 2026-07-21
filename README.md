@@ -57,6 +57,54 @@ flowchart TB
 
 **ループの要点**: qwen が実装し、Claude が差分をゲート（PASS/REVISE）する。ゲート履歴（指示・qwenの誤答＝負例・受理版＝正例・レビュー根拠）は `forge-learning` が教材化し、RAG で次の実装依頼に「過去の正解」を注入する。**回すほどローカルLLMが賢くなり、Claude（＝コスト＝燃費）への依存が減っていく**——という自己改善フライホイールが北極星。
 
+### 夜間走行のシーケンス
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as 夜間スケジューラ
+    participant D as drive.py
+    participant Q as qwen（Ollama）
+    participant G as Claude ゲート
+    participant R as WORK_REPO（forge-app）
+
+    S->>D: 02:00 起動（run_overnight.sh）
+    D->>D: 稼働窓 02-09 を確認（窓外なら停止）
+    loop tasks/*.task を1件ずつ
+        D->>Q: 実装依頼（RAGで過去の正解を注入）
+        Q-->>D: 生成コード
+        D->>R: ファイル書き込み
+        D->>G: git diff をレビュー（--json）
+        G-->>D: VERDICT ＋ 燃費を usage.jsonl に記録
+        alt PASS
+            D->>R: git commit
+        else REVISE（MAX_RETRIES まで再試行）
+            D->>Q: 差戻し・再実装
+            Note over D,R: 上限超過なら<br/>[NEEDS-REVIEW] 退避commit
+        end
+    end
+    D->>D: drive-*.md レポート / SYNC.md 更新
+```
+
+### 学習ロードマップ
+
+同じゲート履歴を教材に、ローカルLLMを段階的に賢くしていく。学習対象は VRAM 制約から 3B（7B は推論専用）。
+
+```mermaid
+flowchart LR
+    s0["段階0<br/>データ捕捉<br/>logs→exemplar"] --> s1["段階1<br/>RAG<br/>類似例 few-shot"]
+    s1 --> s2["段階2<br/>上申トリアージ<br/>難易度ルーター/二段ゲート"]
+    s2 --> s3["段階3<br/>QLoRA track-J<br/>3Bローカル判定器"]
+    s3 --> s4["段階4<br/>QLoRA/DPO track-W<br/>3B専用ワーカー→交代"]
+
+    classDef done fill:#e6f4ea,stroke:#3f9142,color:#1e3a24;
+    classDef todo fill:#f0eee6,stroke:#8a877d,color:#3d3d3a;
+    class s0,s1 done;
+    class s2,s3,s4 todo;
+```
+
+*緑=完了（段階0/1）、灰=これから。段階3以降で GPU 学習（QLoRA）に入り、eval で旧モデルを上回った時だけ昇格・交代する。*
+
 ## なぜモノレポか
 
 - Claude アカウントや作業マシンが変わっても、プロジェクトの文脈（成果物・設計・現在地）が
