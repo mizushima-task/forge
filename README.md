@@ -6,6 +6,57 @@
 どのマシンからでも clone して読み・再開できるようにしている。**Obsidian の vault** としても開ける
 （実体は普通の Markdown）。
 
+## アーキテクチャ（自律開発ループ）
+
+```mermaid
+flowchart TB
+    sched["夜間スケジューラ<br/>02:00 起動・稼働窓 02-09"]
+
+    subgraph bridge["forge-bridge （連携基盤）"]
+        drive["drive.py<br/>夜間ドライバ"]
+        tasks[("tasks/*.task<br/>バックログ")]
+        ask["ollama_ask.py<br/>Ollama窓口"]
+        gate["claude_review.sh<br/>レビューゲート"]
+        usage[("logs/usage.jsonl<br/>燃費ログ")]
+    end
+
+    qwen["qwen2.5-coder:7b<br/>作業者（Ollama・無料）"]
+    claude["Claude Code<br/>監督（PASS / REVISE）"]
+
+    subgraph app["forge-app （Playground / WORK_REPO）"]
+        code["実装コード（qwen生成）"]
+        cockpit["コックピットUI<br/>tasks / dashboard / chat"]
+    end
+
+    subgraph learn["forge-learning （自己改善）"]
+        ingest["ingest.py"]
+        store[("exemplars.sqlite")]
+        rag["rag.py<br/>類似例 few-shot"]
+    end
+
+    hub["forge-hub<br/>ドキュメント / コード集約ミラー"]
+
+    sched --> drive
+    drive --> tasks
+    drive -->|1.実装依頼| ask --> qwen
+    qwen -->|コード| code
+    drive -->|2.差分レビュー| gate --> claude
+    claude -->|合否| gate
+    gate -->|PASS:commit / REVISE:差戻し| drive
+    gate --> usage
+    tasks --> ingest
+    code --> ingest
+    ingest --> store --> rag
+    rag -.->|過去の正解を注入| ask
+    tasks --> cockpit
+    usage --> cockpit
+    bridge -.->|sync| hub
+    app -.->|sync| hub
+    learn -.->|sync| hub
+```
+
+**ループの要点**: qwen が実装し、Claude が差分をゲート（PASS/REVISE）する。ゲート履歴（指示・qwenの誤答＝負例・受理版＝正例・レビュー根拠）は `forge-learning` が教材化し、RAG で次の実装依頼に「過去の正解」を注入する。**回すほどローカルLLMが賢くなり、Claude（＝コスト＝燃費）への依存が減っていく**——という自己改善フライホイールが北極星。
+
 ## なぜモノレポか
 
 - Claude アカウントや作業マシンが変わっても、プロジェクトの文脈（成果物・設計・現在地）が
