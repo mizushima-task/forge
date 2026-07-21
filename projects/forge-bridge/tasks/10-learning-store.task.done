@@ -1,0 +1,29 @@
+TARGET: store.py
+---
+Create a Python module `store.py` that stores training exemplars in SQLite. Use only the
+Python standard library (sqlite3, hashlib, datetime). No external dependencies.
+
+Requirements:
+- DB path: use environment variable EXEMPLAR_DB if set, otherwise "exemplars.sqlite" in the current directory.
+- Open the database at import time and create the table if it does not exist:
+  exemplars(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    instruction TEXT NOT NULL,
+    output TEXT NOT NULL,
+    source TEXT,
+    ihash TEXT UNIQUE NOT NULL
+  )
+- ihash is the sha256 hex digest of the instruction string (used to deduplicate).
+- def add_exemplar(instruction: str, output: str, source: str = "") -> bool
+    Compute ihash from instruction. ts = datetime.datetime.now(datetime.timezone.utc).isoformat().
+    Insert one row. If a row with the same ihash already exists, do nothing and return False.
+    On successful insert return True. (Use INSERT OR IGNORE and check rowcount, or catch IntegrityError.)
+- def count() -> int
+    Return the number of rows in exemplars.
+- def all_exemplars() -> list[dict]
+    Return all rows as a list of dicts with keys: id, ts, instruction, output, source. Newest first (ORDER BY id DESC).
+- Use parameterized queries everywhere (never string-format SQL values).
+- Provide `if __name__ == "__main__":` that prints count().
+
+Output only the Python code, no explanation, no markdown fences.

@@ -1,0 +1,33 @@
+TARGET: ingest.py
+---
+Create a Python script `ingest.py` that populates the exemplar store (from the local module
+`store.py`, same directory) with accepted (instruction -> output) pairs harvested from the
+forge-bridge completed task files. Use only the Python standard library.
+
+Requirements:
+- import store
+- Use argparse with two options:
+    --tasks-dir : directory containing completed task files named "*.task.done".
+        default: os.path.expanduser("~/projects/forge-bridge/tasks")
+    --work-repo : directory containing the produced files.
+        default: os.path.expanduser("~/projects/forge-app")
+- Secret redaction: define a regex
+      SECRET = re.compile(r"sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}")
+  and a helper redact(text) that returns SECRET.sub("<REDACTED>", text).
+- Processing: for each file matching "*.task.done" in tasks-dir (sorted):
+    1. Read the file text.
+    2. Parse it with a regex of the form: TARGET line then a "---" separator then the instruction.
+       Example match: re.match(r"TARGET:\s*(.+?)\s*\n---\s*\n(.*)", text, re.S)
+       group(1) = target (relative file path), group(2) = instruction (strip it).
+       If it does not match, print a skip line to stderr and continue.
+    3. Resolve produced = os.path.join(work_repo, target). If not os.path.isfile(produced),
+       print a skip line to stderr and continue.
+    4. Read produced file content as output. If output.strip() == "", skip.
+    5. added = store.add_exemplar(instruction, redact(output), source=os.path.basename(taskfile))
+       Count how many returned True (new) vs were skipped.
+- After the loop print exactly one summary line to stdout:
+      f"ingested={new} skipped={skipped} total_in_store={store.count()}"
+  where `new` counts successful new inserts and `skipped` counts everything not inserted
+  (parse failures, missing files, empty outputs, and duplicates).
+
+Output only the Python code, no explanation, no markdown fences.

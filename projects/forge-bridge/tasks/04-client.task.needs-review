@@ -1,0 +1,22 @@
+TARGET: src/client.ts
+---
+Create browser-side TypeScript for a chat page. It calls same-origin API endpoints.
+The page has these DOM elements:
+- <select id="model">      (model dropdown)
+- <div id="log">           (chat log)
+- <textarea id="prompt">   (user input)
+- <button id="send">       (send button)
+- <div id="history">       (history list)
+Behavior:
+1. On DOMContentLoaded: fetch("/api/models") -> JSON { models: string[] } -> fill #model with <option> per model.
+   Then call refreshHistory().
+2. Send flow (on #send click, and on Ctrl+Enter inside #prompt):
+   - model = value of #model, prompt = trimmed value of #prompt; do nothing if empty
+   - append a <div class="msg user"> containing the prompt to #log
+   - POST "/api/chat" with JSON body { model, prompt } and header Content-Type: application/json
+   - response JSON { reply: string } -> append <div class="msg assistant"> to #log
+   - disable #send while waiting; clear #prompt on success; scroll #log to bottom; then refreshHistory()
+   - on error, append <div class="msg error"> with the error message
+3. refreshHistory(): fetch("/api/history") -> JSON { history: { id, ts, model, prompt, reply }[] }
+   -> render items into #history as <div class="hist-item"> showing ts, model, and the first 40 chars of prompt.
+Use textContent (never innerHTML) for any model/user text. No external dependencies.

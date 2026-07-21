@@ -1,0 +1,45 @@
+TARGET: public/index.html
+---
+Create a single-page "cockpit" UI for the Ollama Playground: a left nav with 3 switchable
+views. Output ONLY the HTML (with one embedded <style>). No external resources.
+
+Keep the existing Claude.ai-like look. Put these in :root and use them:
+  --bg:#faf9f5; --sidebar-bg:#f0eee6; --composer-bg:#ffffff; --user-bubble:#f0eee6;
+  --text:#3d3d3a; --text-muted:#8a877d; --accent:#d97757; --accent-hover:#c96442;
+  --border:#e8e5db; --border-strong:#d9d5c8; --error:#b54a3a;
+Font stack: -apple-system, "Segoe UI", "Noto Sans JP", system-ui, sans-serif.
+
+Structure: <div class="app"> containing <aside class="sidebar"> and <main class="main">.
+
+Sidebar:
+- header: <span class="logo">✳</span> then text "Playground"
+- a nav with EXACTLY three clickable items, each <div class="nav-item" data-view="...">:
+    data-view="chat"      -> "💬 チャット"   (also give this one class "active")
+    data-view="tasks"     -> "📋 タスク"
+    data-view="dashboard" -> "📊 ダッシュボード"
+
+Main: three <section class="view"> with ids "view-chat","view-tasks","view-dashboard".
+Only #view-chat also has class "active" initially.
+
+#view-chat MUST contain the full chat UI with these EXACT element ids (existing client.ts
+depends on them; do not rename):
+  - <select id="model"></select>
+  - <div id="log"></div>                 (scrollable conversation area)
+  - <textarea id="prompt" placeholder="メッセージを送信する…"></textarea>
+  - <button id="send" aria-label="送信">↑</button>
+  - <div id="history"></div>             (history list; may be a small panel/column)
+
+#view-tasks: a heading "タスク" and <div id="tasks-list">近日実装（task 22）</div>
+
+#view-dashboard: a heading "ダッシュボード" and an empty <div id="dash-root"></div>
+  (a separate script will populate #dash-root.)
+
+CSS requirements:
+- .view { display:none } and .view.active { display:flex; flex-direction:column } (chat area should fill height)
+- .nav-item { padding, border-radius, cursor:pointer } ; .nav-item:hover { subtle bg } ;
+  .nav-item.active { background: rgba(217,119,87,0.12); color: var(--accent) }
+- #log flex:1 and overflow-y:auto ; composer pinned at bottom of the chat view
+- Under 720px the sidebar may collapse to a compact strip; keep it usable.
+
+End of body: <script type="module" src="../src/client.ts"></script>
+Output ONLY the HTML. No markdown fences.

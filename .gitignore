@@ -1,0 +1,10 @@
+memory/
+node_modules/
+.venv/
+logs/
+*.sqlite
+__pycache__/
+unsloth_compiled_cache/
+dist/
+*.pyc
+data.sqlite

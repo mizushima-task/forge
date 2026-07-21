@@ -1,0 +1,8 @@
+TARGET: package.json
+---
+Create a package.json for a Bun TypeScript project named "forge-app".
+Requirements:
+- "name": "forge-app", "version": "0.1.0", "type": "module", "private": true
+- No dependencies and no devDependencies (Bun built-ins only)
+- "scripts": { "dev": "bun run src/server.ts" }
+Output valid JSON only.

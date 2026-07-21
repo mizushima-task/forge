@@ -1,0 +1,4 @@
+logs/
+work/
+*.sqlite
+__pycache__/

@@ -1,0 +1,51 @@
+TARGET: embed.py
+---
+Create a Python module `embed.py` that adds semantic (vector) search over the exemplar store.
+Use ONLY the Python standard library plus the local module `store`. For HTTP use urllib.request.
+Start the file with EXACTLY these imports, in this order:
+    import os
+    import json
+    import math
+    import hashlib
+    import sqlite3
+    import urllib.request
+    import store
+
+Constants:
+    OLLAMA = "http://localhost:11434"
+    EMBED_MODEL = "nomic-embed-text"
+    DB = os.environ.get("EXEMPLAR_DB", "exemplars.sqlite")
+
+On import, open a module-level connection con = sqlite3.connect(DB) and create the table if not exists:
+    embeddings(ihash TEXT PRIMARY KEY, vector TEXT NOT NULL)
+(vector is a JSON-encoded list of floats. ihash is the sha256 hex of an exemplar's instruction.)
+
+Define these functions:
+- def _ihash(instruction: str) -> str
+    return hashlib.sha256(instruction.encode("utf-8")).hexdigest()
+- def embed(text: str) -> list[float]
+    Build body = json.dumps({"model": EMBED_MODEL, "input": text}).encode("utf-8").
+    req = urllib.request.Request(f"{OLLAMA}/api/embed", data=body,
+          headers={"Content-Type": "application/json"})
+    With urllib.request.urlopen(req) as resp: data = json.loads(resp.read())
+    return data["embeddings"][0]
+- def index_all() -> int
+    new = 0
+    For each row in store.all_exemplars():
+        h = _ihash(row["instruction"])
+        If SELECT 1 FROM embeddings WHERE ihash=? returns nothing:
+            vec = embed(row["instruction"])
+            INSERT INTO embeddings(ihash, vector) VALUES(?, ?) with json.dumps(vec)
+            new += 1
+    con.commit(); return new
+- def _cosine(a: list[float], b: list[float]) -> float
+    dot = sum(x*y for x,y in zip(a,b)); na = math.sqrt(sum(x*x for x in a)); nb = math.sqrt(sum(y*y for y in b))
+    return 0.0 if na == 0 or nb == 0 else dot/(na*nb)
+- def search(query: str, k: int = 3) -> list[dict]
+    qv = embed(query)
+    Build a map ihash -> exemplar dict from store.all_exemplars() using _ihash(instruction).
+    For each (ihash, vector) in SELECT ihash, vector FROM embeddings:
+        if ihash in the map: score = _cosine(qv, json.loads(vector)); collect {**exemplar, "score": score}
+    Sort by score descending, return the first k.
+
+Use parameterized queries. Output only the Python code, no explanation, no markdown fences.

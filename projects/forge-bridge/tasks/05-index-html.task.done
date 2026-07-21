@@ -1,0 +1,19 @@
+TARGET: public/index.html
+---
+Create a minimal single-page chat UI for "Ollama Playground".
+Requirements:
+- <!doctype html>, <html lang="ja">, <meta charset="utf-8">, <title>Ollama Playground</title>
+- Body layout (top to bottom):
+  <header> with the title "Ollama Playground",
+  <select id="model"></select>,
+  <div id="log"></div>,
+  <textarea id="prompt" placeholder="メッセージを入力（Ctrl+Enterで送信）"></textarea>,
+  <button id="send">送信</button>,
+  <h2>履歴</h2>,
+  <div id="history"></div>
+- One embedded <style> block: dark background (#1a1a22), light readable text,
+  .msg.user and .msg.assistant with visually distinct colors, .msg.error in red,
+  #log scrollable with max-height 50vh, simple margins so it looks tidy.
+- Load the client script with exactly: <script type="module" src="../src/client.ts"></script>
+  (Bun's HTML import resolves and bundles this TypeScript file.)
+Output only the HTML.

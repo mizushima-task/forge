@@ -1,0 +1,13 @@
+TARGET: src/db.ts
+---
+Create a TypeScript module for conversation history storage using Bun's built-in SQLite.
+Requirements:
+- import { Database } from "bun:sqlite"
+- Open (or create) the database file "data.sqlite" in the project root.
+- On module load, create the table if it does not exist:
+  history(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, model TEXT NOT NULL, prompt TEXT NOT NULL, reply TEXT NOT NULL)
+- export interface HistoryRow { id: number; ts: string; model: string; prompt: string; reply: string }
+- export function addHistory(model: string, prompt: string, reply: string): void
+  (ts = new Date().toISOString())
+- export function listHistory(limit?: number): HistoryRow[]  // newest first, default limit 50
+Use prepared statements. No external dependencies.

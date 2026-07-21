@@ -1,0 +1,13 @@
+TARGET: src/ollama.ts
+---
+Create a typed TypeScript client module for a local Ollama server.
+Requirements:
+- const BASE = "http://localhost:11434"
+- export interface ChatMessage { role: "system" | "user" | "assistant"; content: string }
+- export async function listModels(): Promise<string[]>
+  GET {BASE}/api/tags — response JSON shape: { models: { name: string }[] } — return the array of names.
+- export async function chat(model: string, messages: ChatMessage[]): Promise<string>
+  POST {BASE}/api/chat with JSON body { model, messages, stream: false } —
+  response JSON shape: { message: { role: string; content: string } } — return the content string.
+- Throw an Error with a helpful message when fetch fails or the response is not ok.
+No external dependencies (use global fetch).

@@ -1,0 +1,24 @@
+TARGET: rag.py
+---
+Create a Python module `rag.py` that builds a few-shot context string from retrieved exemplars,
+to be prepended to a worker LLM prompt. Use ONLY the standard library plus the local module `embed`.
+Start the file with EXACTLY these imports, in this order:
+    import sys
+    import embed
+
+Define:
+- def build_context(query: str, k: int = 3) -> str
+    results = embed.search(query, k)
+    If results is empty, return "" (empty string).
+    Otherwise build and return a string that starts with:
+        "# 過去の類似タスクと受理された実装（参考）\n\n"
+    then, for each result with 1-based index i, append:
+        f"## 例{i}（類似度 {r['score']:.2f}, 出典 {r['source']}）\n"
+        f"指示:\n{r['instruction']}\n\n"
+        f"受理された実装:\n{r['output']}\n\n"
+    Return the concatenated result.
+- if __name__ == "__main__":
+    query = " ".join(sys.argv[1:]).strip() or "テスト"
+    print(build_context(query))
+
+Output only the Python code, no explanation, no markdown fences.

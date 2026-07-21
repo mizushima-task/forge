@@ -1,0 +1,19 @@
+TARGET: src/server.ts
+---
+Create the Bun server entrypoint that wires everything together.
+Requirements:
+- import index from "../public/index.html"   (Bun HTML import; it bundles the page and its scripts)
+- import { listModels, chat } from "./ollama"
+- import { addHistory, listHistory } from "./db"
+- Use Bun.serve({ port: 3000, routes: { ... } }) with these routes:
+  - "/": index
+  - "/api/models": { GET: async () => Response.json({ models: await listModels() }) }
+  - "/api/chat": { POST: async (req) => { const { model, prompt } = await req.json();
+      const reply = await chat(model, [{ role: "user", content: prompt }]);
+      addHistory(model, prompt, reply);
+      return Response.json({ reply }); } }
+  - "/api/history": { GET: () => Response.json({ history: listHistory(50) }) }
+- Wrap each API handler body in try/catch; on failure return
+  Response.json({ error: String(err) }, { status: 500 }).
+- After start, console.log("Ollama Playground: http://localhost:3000")
+No external dependencies.

@@ -1,0 +1,53 @@
+TARGET: src/dashboard.ts
+---
+Create a browser TypeScript module that renders the cockpit dashboard into the element with
+id "dash-root". Same-origin fetch only. No external dependencies. Use createElement and
+textContent ONLY (never innerHTML).
+
+Define a small helper at top:
+  function el(tag: string, className?: string, text?: string): HTMLElement {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+Types (declare inline):
+  interface Run { ts: string; done: number; needsReview: number; skip: number; file: string; }
+  interface Task { id: string; file: string; target: string; instruction: string; status: "pending"|"done"|"needs-review"; }
+  interface Gate { ts: string; label: string; verdict: "PASS"|"REVISE"|"UNKNOWN"; file: string; }
+
+Export exactly:
+  export async function renderDashboard(): Promise<void>
+
+Behavior of renderDashboard():
+  - root = document.getElementById("dash-root"); if null, return.
+  - root.replaceChildren();  // clear
+  - Fetch in parallel:
+      const [runsR, tasksR, gateR] = await Promise.all([
+        fetch("/api/runs"), fetch("/api/tasks"), fetch("/api/gate")]);
+    Parse JSON: { runs }, { tasks }, { gate }. Wrap the whole thing in try/catch; on error,
+    root.replaceChildren(el("div","dash-error","ダッシュボードの取得に失敗しました")); return.
+  - Build and append, in order:
+
+    (1) A stat-card row: <div class="stat-row"> with three <div class="stat-card">, each having
+        a <div class="stat-label"> and a <div class="stat-value">:
+        - "タスク": value = total count; add a <div class="stat-sub"> "done N ・ review N ・ pending N"
+          (count tasks by status).
+        - "直近走行": value = runs.length ? `done=${runs[0].done} / review=${runs[0].needsReview}` : "—".
+        - "gate": value = `PASS ${p} / REVISE ${r}` where p,r are counts over gate[].verdict.
+
+    (2) A section titled "走行履歴" (<h3>), then a <table class="dash-table"> with a header row
+        ts | done | needs-review | skip, and one row per run. Render ts "YYYYMMDD-HHMMSS" as
+        "MM/DD HH:MM" (chars: year=0..4, month=4..6, day=6..8, hour=9..11, min=11..13).
+
+    (3) A section titled "タスク" (<h3>), then for each task a <div class="task-row"> containing:
+        - a <span class="dot dot-<status>"> (status one of done/needs-review/pending)
+        - a <span class="task-id"> with task.id
+        - a <span class="task-target"> with task.target
+        (Order tasks as received.)
+
+  Do not attach any auto-run or DOMContentLoaded listener; client.ts calls renderDashboard()
+  when the dashboard view opens.
+
+Output ONLY the full content of src/dashboard.ts. No markdown fences.

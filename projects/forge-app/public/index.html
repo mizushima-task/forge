@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ollama Playground</title>
+  <script>
+    // 初期描画前にテーマを適用してチラつきを防ぐ
+    (function () {
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --sidebar-bg: #f0eee6;
+      --composer-bg: #ffffff;
+      --user-bubble: #f0eee6;
+      --text: #3d3d3a;
+      --text-muted: #8a877d;
+      --accent: #d97757;
+      --accent-hover: #c96442;
+      --border: #e8e5db;
+      --border-strong: #d9d5c8;
+      --error: #b54a3a;
+      --error-bg: #f8e9e5;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #262624;
+      --sidebar-bg: #1f1e1d;
+      --composer-bg: #30302e;
+      --user-bubble: #3a3a37;
+      --text: #ecece9;
+      --text-muted: #a3a096;
+      --accent: #d97757;
+      --accent-hover: #e08b6f;
+      --border: #3a3936;
+      --border-strong: #4a4844;
+      --error: #e6836f;
+      --error-bg: #3a2a26;
+    }
+    /* ダーク時、黒オーバーレイのホバーは見えないので白に差し替え */
+    :root[data-theme="dark"] .nav-item:hover,
+    :root[data-theme="dark"] .hist-item:hover,
+    :root[data-theme="dark"] #hist-toggle:hover { background-color: rgba(255,255,255,0.06); }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: -apple-system, "Segoe UI", "Noto Sans JP", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .app { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ===== サイドバー（ナビ）===== */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .logo-row { display: flex; align-items: center; gap: 9px; padding: 6px 8px 14px; }
+    .logo {
+      width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--accent); color: #fff; border-radius: 6px; font-size: 16px;
+    }
+    .brand { font-size: 16px; }
+    .nav-item {
+      padding: 9px 12px; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; font-size: 14px;
+      transition: background 0.12s ease;
+    }
+    .nav-item:hover { background-color: rgba(0,0,0,0.045); }
+    .nav-item.active { background-color: rgba(217, 119, 87, 0.12); color: var(--accent); }
+    .nav-spacer { flex: 1; }
+
+    /* ===== メイン ===== */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .view { display: none; flex: 1; min-height: 0; padding: 20px 24px; }
+    .view.active { display: flex; flex-direction: column; }
+    .view-title { font-size: 18px; margin: 0 0 14px; }
+
+    /* ===== チャット ===== */
+    #view-chat { padding: 0; position: relative; }
+    #view-chat.active { flex-direction: row; }
+
+    /* 会話履歴ペイン（左の細いドロワー） */
+    #hist-pane {
+      width: 264px; flex-shrink: 0; background: var(--bg);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    #hist-pane.collapsed { display: none; }
+    .hist-head {
+      padding: 12px 12px 10px 16px; font-size: 12px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    #new-chat {
+      appearance: none; background: transparent; border: 1px solid var(--border-strong);
+      color: var(--text-muted); width: 26px; height: 26px; border-radius: 7px; cursor: pointer;
+      font-size: 17px; line-height: 1; display: grid; place-items: center; flex-shrink: 0;
+    }
+    #new-chat:hover { background: rgba(0,0,0,0.045); color: var(--text); }
+    :root[data-theme="dark"] #new-chat:hover { background: rgba(255,255,255,0.06); }
+    .chat-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .chat-head { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+    #hist-toggle {
+      appearance: none; background: transparent; border: 1px solid var(--border-strong);
+      color: var(--text-muted); font-size: 15px; line-height: 1; cursor: pointer;
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      display: grid; place-items: center; transition: background 0.12s ease;
+    }
+    #hist-toggle:hover { background: rgba(0,0,0,0.045); }
+    #model {
+      appearance: none; -webkit-appearance: none; background: var(--composer-bg);
+      border: 1px solid var(--border-strong); color: var(--text);
+      font: inherit; font-size: 13.5px; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    }
+    /* 開いたドロップダウンの各項目（ネイティブ描画対策） */
+    #model option, .task-model option {
+      background-color: var(--composer-bg); color: var(--text);
+    }
+    #log { flex: 1; overflow-y: auto; padding: 28px 24px; }
+    .log-inner { max-width: 860px; margin: 0 auto; }
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; min-height: 240px; text-align: center; color: var(--text-muted);
+    }
+    .empty-state .logo { width: 46px; height: 46px; font-size: 26px; border-radius: 12px; margin-bottom: 18px; }
+    .empty-state h1 { font-weight: 400; font-size: 24px; color: var(--text); margin: 0 0 6px; }
+    .empty-state p { margin: 0; font-size: 14px; }
+    .msg-row { display: flex; gap: 14px; margin-bottom: 26px; align-items: flex-start; }
+    .msg-row.user { justify-content: flex-end; }
+    .avatar {
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; background: var(--accent);
+      color: #fff; display: grid; place-items: center; font-size: 16px; margin-top: 1px;
+    }
+    .msg-row.error .avatar { background: var(--error); }
+    .bubble { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
+    .msg-row.assistant .bubble { padding-top: 3px; max-width: 100%; white-space: normal; }
+    /* Markdown 描画（アシスタント応答）===== */
+    .bubble p { margin: 0 0 10px; }
+    .bubble h1, .bubble h2, .bubble h3 { margin: 15px 0 8px; line-height: 1.3; }
+    .bubble h1 { font-size: 20px; } .bubble h2 { font-size: 17px; } .bubble h3 { font-size: 15px; }
+    .bubble ul, .bubble ol { margin: 0 0 10px; padding-left: 22px; }
+    .bubble li { margin: 3px 0; }
+    .bubble a { color: var(--accent); }
+    .bubble code { background: rgba(0,0,0,0.06); padding: 1.5px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+    .bubble pre { background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 0 0 10px; }
+    .bubble pre code { background: none; padding: 0; font-size: 0.86em; line-height: 1.5; }
+    .bubble blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--border-strong); color: var(--text-muted); }
+    .bubble > *:last-child { margin-bottom: 0; }
+    :root[data-theme="dark"] .bubble code { background: rgba(255,255,255,0.08); }
+    .msg-row.user .bubble { background: var(--user-bubble); padding: 11px 16px; border-radius: 16px 16px 4px 16px; max-width: 78%; }
+    .msg-row.error .bubble { background: var(--error-bg); color: var(--error); padding: 11px 16px; border-radius: 12px; }
+    .bubble.thinking { display: inline-flex; gap: 5px; padding: 8px 2px; }
+    .bubble.thinking .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); animation: blink 1.35s ease-in-out infinite both; }
+    .bubble.thinking .dot:nth-child(2) { animation-delay: 0.2s; }
+    .bubble.thinking .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .composer-wrap { padding: 8px 24px 20px; }
+    .composer {
+      display: flex; align-items: flex-end; gap: 8px; max-width: 860px; margin: 0 auto;
+      background: var(--composer-bg); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 10px 10px 10px 18px;
+    }
+    .composer:focus-within { border-color: var(--accent); }
+    #prompt {
+      flex: 1; border: none; background: transparent; color: var(--text);
+      font: inherit; font-size: 15px; resize: none; max-height: 200px; padding: 6px 0; outline: none;
+    }
+    #send {
+      width: 34px; height: 34px; flex-shrink: 0; border: none; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 17px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    #send:hover:not(:disabled) { background: var(--accent-hover); }
+    #send:disabled { opacity: 0.35; cursor: default; }
+    #history { flex: 1; overflow-y: auto; padding: 8px; }
+    .hist-item { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 10px; border-radius: 8px; }
+    .hist-item:hover { background: rgba(0,0,0,0.045); }
+    .hist-item.active { background: rgba(217, 119, 87, 0.12); }
+    .hist-item-body { flex: 1; min-width: 0; cursor: pointer; }
+    .hist-del {
+      opacity: 0; flex-shrink: 0; border: none; background: transparent; color: var(--text-muted);
+      font-size: 16px; line-height: 1; cursor: pointer; padding: 3px 7px; border-radius: 6px;
+    }
+    .hist-item:hover .hist-del { opacity: 1; }
+    .hist-del:hover { color: var(--error); background: rgba(0,0,0,0.06); }
+    :root[data-theme="dark"] .hist-item:hover { background-color: rgba(255,255,255,0.06); }
+    :root[data-theme="dark"] .hist-del:hover { background: rgba(255,255,255,0.08); }
+    .hist-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-meta { font-size: 11.5px; color: var(--text-muted); }
+    .hist-empty { padding: 10px; font-size: 13px; color: var(--text-muted); }
+
+    /* ===== ダッシュボード ===== */
+    #view-dashboard { overflow-y: auto; }
+    .stat-row { display: flex; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .stat-card { background: var(--composer-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; min-width: 160px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-value { font-size: 22px; margin-top: 4px; }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    #view-dashboard h3 { margin: 22px 0 6px; font-size: 15px; }
+    .dash-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .dash-table th, .dash-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+    .dash-table th { color: var(--text-muted); font-weight: 600; }
+    .task-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13.5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .dot-done { background: #3f9142; }
+    .dot-needs-review { background: var(--error); }
+    .dot-pending { background: var(--text-muted); }
+    .task-id { font-weight: 600; min-width: 160px; }
+    .task-target { color: var(--text-muted); }
+    .dash-error { color: var(--error); }
+
+    /* ===== タスクビュー（task 22 本線）===== */
+    #view-tasks { overflow-y: auto; }
+    .task-model {
+      appearance: none; -webkit-appearance: none; background: var(--composer-bg);
+      border: 1px solid var(--border-strong); color: var(--text); font: inherit;
+      font-size: 13.5px; padding: 7px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 12px;
+    }
+    #tasks-list .task-row { cursor: pointer; border-radius: 8px; padding: 6px 8px; }
+    #tasks-list .task-row:hover { background: rgba(0,0,0,0.045); }
+    :root[data-theme="dark"] #tasks-list .task-row:hover { background: rgba(255,255,255,0.06); }
+    .task-detail { margin-top: 16px; }
+    .task-detail:empty { display: none; }
+    .task-instruction {
+      background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; white-space: pre-wrap; word-wrap: break-word; font-size: 13px;
+      line-height: 1.55; margin: 0 0 12px; max-height: 320px; overflow-y: auto;
+    }
+    .btn-run {
+      border: none; background: var(--accent); color: #fff; font: inherit; font-size: 14px;
+      padding: 9px 16px; border-radius: 10px; cursor: pointer;
+    }
+    .btn-run:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-run:disabled { opacity: 0.45; cursor: default; }
+    .task-reply.bubble { white-space: normal; margin-top: 14px; }
+    .task-reply-loading { color: var(--text-muted); font-size: 14px; }
+
+    @media (max-width: 720px) {
+      .sidebar { width: 56px; }
+      .brand { display: none; }
+      .nav-item { justify-content: center; padding: 10px 0; font-size: 18px; }
+      /* 履歴ペインは会話にかぶせるドロワー（既定は client.ts で折り畳み） */
+      #hist-pane {
+        position: absolute; top: 0; bottom: 0; left: 0; z-index: 20;
+        box-shadow: 2px 0 14px rgba(0,0,0,0.14);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo-row"><span class="logo">✳</span><span class="brand">Playground</span></div>
+      <div class="nav-item active" data-view="chat">💬 チャット</div>
+      <div class="nav-item" data-view="tasks">📋 タスク</div>
+      <div class="nav-item" data-view="dashboard">📊 ダッシュボード</div>
+      <div class="nav-spacer"></div>
+      <div class="nav-item" id="theme-toggle">🌙 ダークモード</div>
+    </aside>
+    <main class="main">
+      <section id="view-chat" class="view active">
+        <aside id="hist-pane">
+          <div class="hist-head">
+            <span>会話履歴</span>
+            <button id="new-chat" aria-label="新しいチャット" title="新しいチャット">＋</button>
+          </div>
+          <div id="history"></div>
+        </aside>
+        <div class="chat-col">
+          <div class="chat-head">
+            <button id="hist-toggle" aria-label="履歴の表示切替">☰</button>
+            <select id="model"></select>
+          </div>
+          <div id="log"></div>
+          <div class="composer-wrap">
+            <div class="composer">
+              <textarea id="prompt" rows="1" placeholder="メッセージを送信する…"></textarea>
+              <button id="send" aria-label="送信">↑</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="view-tasks" class="view">
+        <h2 class="view-title">タスク</h2>
+        <div id="tasks-list">近日実装（task 22）</div>
+      </section>
+      <section id="view-dashboard" class="view">
+        <h2 class="view-title">ダッシュボード</h2>
+        <div id="dash-root"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/client.ts"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+TARGET: src/tasks-view.ts
+---
+Create a browser TypeScript module for a Bun-bundled web app. Output ONLY the TypeScript file content (no markdown fences, no prose).
+
+File: src/tasks-view.ts
+
+Purpose: the "タスク" view of a cockpit UI. It lists backlog tasks and lets the user send a task's instruction to a local LLM and see the reply rendered as Markdown.
+
+Export exactly this signature:
+  export async function renderTasksView(): Promise<void>
+
+Behavior:
+1. Find the container element with id "tasks-list". If it is missing, return. Otherwise clear it with replaceChildren().
+2. Fetch GET "/api/models" and GET "/api/tasks" concurrently with Promise.all.
+   - "/api/models" returns { models: string[] }.
+   - "/api/tasks" returns { tasks: Task[] } where
+     Task = { id: string; file: string; target: string; instruction: string; status: "pending" | "done" | "needs-review" }
+   - On any fetch/parse failure, render a single element with class "dash-error" and text "タスクの取得に失敗しました", then return.
+3. Render a model <select> with id "task-model", one <option> per model name (value and text = the name).
+4. Render each task as a clickable row with class "task-row" containing, in order:
+   - a span with class `dot dot-${task.status}` (no text)
+   - a span with class "task-id" whose text is task.id
+   - a span with class "task-target" whose text is task.target
+5. Keep one detail panel (class "task-detail") below the list. Clicking a task row fills the panel with:
+   - a <pre> (class "task-instruction") whose textContent is task.instruction
+   - a button with class "btn-run" and text "▶ 7bに投げる"
+   - an empty reply container (class "task-reply")
+6. Clicking the run button:
+   - disable the button
+   - POST "/api/chat" with header Content-Type: application/json and JSON body { model: <value of #task-model>, prompt: <task.instruction> }
+   - response is { reply?: string; error?: string }
+   - on success: render the reply INTO the reply container as Markdown (see 7). on error (or non-ok response): put the message into the reply container as a child element with class "dash-error".
+   - re-enable the button in a finally block.
+7. To render the model reply as Markdown, import renderMarkdown from the sibling module:
+     import { renderMarkdown } from "./markdown";
+   Set replyContainer.innerHTML = renderMarkdown(reply). This is the ONLY place innerHTML may be used. Everywhere else use document.createElement + textContent.
+8. You may define a small local helper: el(tag, className?, text?) that creates an element, sets className if given, sets textContent if given.
+
+Constraints:
+- No external dependencies, no frameworks.
+- Must compile with Bun for the browser target. You may type DOM nodes with `as` casts.
+- Implement ONLY this one file (src/tasks-view.ts). Do not modify or reference other files except importing renderMarkdown from "./markdown".
+- Match the style of the provided dashboard.ts (small helper + createElement, class names like task-row/task-id/task-target/dot already exist in the app CSS).

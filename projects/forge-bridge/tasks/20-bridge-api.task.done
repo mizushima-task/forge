@@ -1,0 +1,39 @@
+TARGET: src/bridge.ts
+---
+Create a TypeScript module for Bun that reads the sibling "forge-bridge"
+repository's state from disk. Use ONLY built-ins: node:fs and node:path. No npm deps.
+
+Resolve the bridge root once at module load:
+  const BRIDGE_ROOT = process.env.BRIDGE_ROOT
+    ?? path.resolve(process.cwd(), "../forge-bridge");
+
+Export these interfaces and functions exactly:
+
+export interface BridgeTask {
+  id: string;            // basename with trailing .task/.task.done/.task.needs-review removed
+  file: string;          // full basename
+  target: string;        // path after "TARGET:", or "" if unparseable
+  instruction: string;   // body after the "---" line, trimmed
+  status: "pending" | "done" | "needs-review";
+}
+export function listTasks(): BridgeTask[]
+  - Read <BRIDGE_ROOT>/tasks. Match ".task"(pending), ".task.done"(done),
+    ".task.needs-review"(needs-review). Ignore other files.
+  - Parse: /TARGET:\s*(.+?)\s*\n---\s*\n(.*)/s  (g1=target, g2=instruction).
+  - id = basename with the status suffix removed. Sort by id ascending.
+
+export interface DriveRun { ts: string; done: number; needsReview: number; skip: number; file: string; }
+export function listRuns(): DriveRun[]
+  - Read <BRIDGE_ROOT>/logs, match "drive-*.md". ts from filename "drive-<ts>.md".
+  - Find /集計:\s*done=(\d+),\s*needs-review=(\d+),\s*skip=(\d+)/ ; missing -> 0,0,0.
+  - Sort by ts DESCENDING (newest first).
+
+export interface GateLog { ts: string; label: string; verdict: "PASS"|"REVISE"|"UNKNOWN"; file: string; }
+export function listGateLogs(): GateLog[]
+  - Read <BRIDGE_ROOT>/logs, match "*-review-*.txt" but EXCLUDE "*.err".
+  - Filename "<ts>-review-<label>.txt": ts = first 15 chars (YYYYMMDD-HHMMSS),
+    label = text between "-review-" and ".txt".
+  - verdict from content: /VERDICT:\s*(PASS|REVISE)/i , else "UNKNOWN". Sort by ts DESCENDING.
+
+Every function returns [] (never throws) if its directory is missing.
+Output ONLY the full content of src/bridge.ts. No markdown fences.
