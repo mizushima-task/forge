@@ -117,6 +117,7 @@ flowchart LR
 forge-hub/
 ├── README.md
 ├── context/00-overview.md      # ← まずこれを読めば全体を再構築できる
+├── memory/                     # プロジェクト記憶のミラー（分担ルール・環境知見など）
 ├── repo-docs/                  # 各プロジェクト主要ドキュメントのミラー（一望用）
 ├── projects/                   # 各プロジェクトのコード
 │   ├── forge-bridge/           #   連携基盤（qwen作業者 × Claude監督ゲート）
