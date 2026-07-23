@@ -29,7 +29,7 @@ echo "=== 3. プロジェクトコードを集約（重い生成物は除外）=
 EXCLUDES=(--exclude='.git' --exclude='node_modules' --exclude='logs' --exclude='work'
           --exclude='.venv' --exclude='training/.venv' --exclude='unsloth_compiled_cache'
           --exclude='__pycache__' --exclude='*.sqlite' --exclude='dist' --exclude='*.pyc')
-for p in forge-bridge forge-learning forge-app; do
+for p in forge-bridge forge-learning forge-app forge-portfolio; do
   rsync -a --delete-excluded "${EXCLUDES[@]}" "$SRC/$p/" "$HUB/projects/$p/"
   echo "  synced: projects/$p"
 done

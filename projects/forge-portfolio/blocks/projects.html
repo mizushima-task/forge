@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Works</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-zinc-100 p-4 font-sans">
+    <header class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold">Works</h1>
+    </header>
+    <section id="works" class="max-w-5xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow">
+            <img src="https://placehold.co/300x200?text=forge" alt="forge — ローカルLLM自律開発基盤のサムネイル" class="w-full h-auto mb-4">
+            <h2 class="text-xl font-bold">forge — ローカルLLM自律開発基盤</h2>
+            <p class="mb-4">ローカルLLM（qwen2.5-coder）が実装し、Claude が夜間にレビュー・合否判定する自律開発パイプライン。タスク投入から実装・ゲート・コミットまで無人で回る個人開発プロジェクトです。</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">TypeScript</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Bun</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Ollama</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Claude</span>
+            </div>
+            <a href="https://github.com/mizushima-task/forge" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-700">GitHub で見る ↗</a>
+        </div>
+        <div class="bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow">
+            <img src="https://placehold.co/300x200?text=Payment" alt="決済共通基盤のサムネイル" class="w-full h-auto mb-4">
+            <h2 class="text-xl font-bold">決済共通基盤の開発</h2>
+            <p class="mb-4">動画配信プラットフォームで7つの決済手段のインターフェースを1つに集約する共通基盤を初期開発から担当。日本・ベトナムの共同開発体制で予定期日にリリースし、安定稼働まで見届けました。</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Go</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">GraphQL</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Google Cloud</span>
+            </div>
+            <a href="#experience" class="text-indigo-600 hover:text-indigo-700">詳細（職歴）</a>
+        </div>
+        <div class="bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow">
+            <img src="https://placehold.co/300x200?text=KAIKOKU" alt="カイコクリニューアルのサムネイル" class="w-full h-auto mb-4">
+            <h2 class="text-xl font-bold">複業マッチング「カイコク」リニューアル</h2>
+            <p class="mb-4">Rails+Vue のプロトタイプを Go+React へ再設計。クリーンアーキテクチャによるバックエンド設計と DB 再設計、管理画面の設計〜運用確立までを3ヶ月で担当しました。</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Go</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">React</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Google Cloud</span>
+            </div>
+            <a href="#experience" class="text-indigo-600 hover:text-indigo-700">詳細（職歴）</a>
+        </div>
+    </section>
+    <footer class="text-center mt-8">
+        <p>&copy; 2026 水島 佑. All rights reserved.</p>
+    </footer>
+</body>
+</html>

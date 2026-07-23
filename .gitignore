@@ -1,10 +1,20 @@
+# 重い生成物・再生成可能なもの（sync-workspace.sh も除外するが二重の安全網）
+**/node_modules/
+**/.venv/
+**/training/.venv/
+**/__pycache__/
+**/*.sqlite
+**/*.pyc
+**/logs/
+**/work/
+**/dist/
+**/data.sqlite
+**/unsloth_compiled_cache/
+
+# Obsidianの作業ファイル
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+
+# 公開版に含めない（個人メモのミラー）
 memory/
-node_modules/
-.venv/
-logs/
-*.sqlite
-__pycache__/
-unsloth_compiled_cache/
-dist/
-*.pyc
-data.sqlite

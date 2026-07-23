@@ -54,7 +54,8 @@ Claude Code を**監督**にして開発を回す基盤。Windows + NVIDIA GPU �
    持ち込むのは `bin/ config/ tasks/ *.md`。`logs/ work/` は実行時に生成されるので不要。
 7. **設定調整**: `config/worker.env` をマシンに合わせる。
    - `OLLAMA_MODEL` … 積んだモデル名に合わせる
-   - `NUM_CTX` … **VRAM に応じて**（8GB→8192、12GB以上→16384 目安。変えたら `ollama ps` で 100% GPU 確認）
+   - `NUM_CTX` … まず 16384 で `ollama ps` の **100% GPU** を確認（実測: 8GB の RTX 3070 Ti
+     でも 7b/16k が全量GPUに載る。KVキャッシュ増分は+0.5GBのみ）。溢れる場合のみ 8192 に落とす
    - `WORK_REPO` … 作る対象リポジトリのパス（空なら `work/scratch` に使い捨て）
 8. **疎通確認**:
    ```bash
@@ -74,13 +75,14 @@ powershell -ExecutionPolicy Bypass -File bin\register_overnight_task.ps1 -Time 0
 - `-WakeToRun` 付き: スリープからも復帰して実行（**電源に接続されていること**。
   電源オプションで「スリープ解除タイマーを許可」が有効か確認: `powercfg /waketimers` で検証可）
 - 完全シャットダウンからは起動しない。夜間実行日はスリープ運用にする。
-- Mac 版の `caffeinate` は不要（タスク実行中はスリープに入らない）。
+- Mac版の `caffeinate` は不要（タスク実行中はスリープに入らない）。
 - 解除: `-Unregister`
 
 ## マシン差で効くところ
 
-- **VRAM**: `NUM_CTX` とモデルサイズが最重要。8GB=7b/8k が安全圏、12GB+ なら 7b/16k や 14b も。
-  溢れると CPU 混在になり激遅化（`ollama ps` の PROCESSOR 列で検出）。
+- **VRAM**: `NUM_CTX` とモデルサイズが最重要。実測では 8GB でも 7b/16k が全量GPU（デスクトップ
+  常駐分を差し引いた実効 ~6.5GB で動作）。12GB+ なら 14b も視野。
+  溢れると CPU 混在になり激遅化する（`ollama ps` の PROCESSOR 列で検出）。
 - **CPU/GPU**: 生成速度。CUDA (RTX 3070 Ti) で 7b Q4 は実用速度。
 - **認証**: `claude` はマシンごとに `/login` が要る。
 

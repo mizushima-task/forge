@@ -23,7 +23,7 @@ flowchart TB
     qwen["qwen2.5-coder:7b<br/>作業者（Ollama・無料）"]
     claude["Claude Code<br/>監督（PASS / REVISE）"]
 
-    subgraph app["forge-app （Playground / WORK_REPO）"]
+    subgraph app["WORK_REPO（現: forge-portfolio。forge-app はコックピット）"]
         code["実装コード（qwen生成）"]
         cockpit["コックピットUI<br/>tasks / dashboard / chat"]
     end
@@ -66,7 +66,7 @@ sequenceDiagram
     participant D as drive.py
     participant Q as qwen（Ollama）
     participant G as Claude ゲート
-    participant R as WORK_REPO（forge-app）
+    participant R as WORK_REPO（現: forge-portfolio）
 
     S->>D: 02:00 起動（run_overnight.sh）
     D->>D: 稼働窓 02-09 を確認（窓外なら停止）
@@ -121,7 +121,8 @@ forge-hub/
 ├── projects/                   # 各プロジェクトのコード
 │   ├── forge-bridge/           #   連携基盤（qwen作業者 × Claude監督ゲート）
 │   ├── forge-learning/         #   自己改善ツール（store/ingest/embed/rag）
-│   └── forge-app/              #   デモアプリ（Bun+TS のローカルLLMチャット）
+│   ├── forge-app/              #   Ollama Playground＝コックピット（Bun+TS）
+│   └── forge-portfolio/        #   商用第1弾: ポートフォリオLP（blocks + build.ts + index.html）
 └── bin/
     ├── sync-knowledge.sh       # ドキュメントを同期
     └── sync-workspace.sh       # ドキュメント + 全プロジェクトコードを集約
@@ -133,7 +134,7 @@ forge-hub/
 
 1. このリポジトリを clone する。
 2. `context/00-overview.md` を読む（目的・ロードマップ・現在地）。
-3. コードで再開するなら `projects/*` を作業ディレクトリに展開し、環境は
+3. コードで再開するなら `projects/*` を `~/projects/` 直下に展開し、環境は
    `projects/forge-bridge/SETUP.md`（WSL2+GPU ＋ Ollama ＋ Claude Code）に沿って用意。
 4. exemplar データセット（gitignore対象）は再生成できる:
    ```bash

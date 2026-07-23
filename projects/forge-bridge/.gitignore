@@ -1,4 +1,6 @@
 logs/
 work/
-*.sqlite
 __pycache__/
+*.pyc
+training/.venv/
+training/unsloth_compiled_cache/

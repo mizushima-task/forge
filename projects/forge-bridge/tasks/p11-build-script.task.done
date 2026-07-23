@@ -1,0 +1,37 @@
+TARGET: build.ts
+---
+【共通制約 / 厳守】
+- 出力は完全な単一 TypeScript ファイルの中身のみ。説明文・マークダウンのコードフェンス(```)は一切出力しない。
+- 実行環境は **Bun**（`bun run build.ts` で実行）。npm 依存ゼロ。import してよいのは Bun 組込みのみ（`Bun.file` / `Bun.write` を使う。Node の fs は使わない）。
+- これはビルドスクリプトであり **DOM は存在しない**。document / window は使用禁止。HTML の切り出しは文字列操作（indexOf / slice / 正規表現）で行う。
+- 外部の HTML パーサライブラリは使わない。
+- エラー時（ファイルが無い・抽出に失敗）は console.error でファイル名と理由を出して process.exit(1)。
+
+【このタスクの仕様】
+`blocks/` にある10個の完成済みHTMLブロックを結合し、1枚のポートフォリオLP `index.html` を生成する build スクリプト。
+
+入力（すべて `blocks/` 直下、各々が単体で完結したHTML、計9ファイル）:
+header-nav.html, hero.html, about.html, skills.html, experience.html,
+projects.html, education.html, contact.html, footer.html
+
+出力: リポジトリ直下の `index.html`（単体でブラウザ表示できる完全なHTML）
+
+【抽出・結合ルール / 厳守】
+1. `index.html` の <head> はスクリプトが固定文字列で生成する:
+   - <meta charset> / <meta viewport> / <title>ポートフォリオ</title>
+   - Tailwind CDN: <script src="https://cdn.tailwindcss.com"></script>（**ページ全体で1回だけ**）
+   - Google Fonts Inter の <link> と、body { font-family: 'Inter', sans-serif; } の <style>
+2. <body class="font-sans bg-slate-100 text-slate-900"> とし、中身は次の順で並べる:
+   (1) header-nav.html から: 最初の `<header` 〜対応する `</header>` と、body 内の `<script>` 〜 `</script>`（ハンバーガー開閉JS。あれば必ず含める）
+   (2) hero → about → skills → experience → projects → education → contact の順に各ファイルから **最初の `<section` 〜対応する `</section>`** を抽出
+   (3) footer.html から: 最初の `<footer` 〜 `</footer>`
+3. **ブロック内のローカル見出しの救済**: about / contact / education / projects は、見出し(h1)がセクション外のローカル <header> にある。これらのファイルでは、body 内ローカル <header> の中の `<h1 ...>テキスト</h1>` を取り出し、**`<h2 class="text-2xl md:text-3xl font-bold mb-8">テキスト</h2>` に変換してセクションの先頭（開始タグ直後）に挿入**する。セクション内に既に h2 がある場合（skills / experience）は挿入しない。
+4. **ブロック内のローカル <footer> は捨てる**（footer.html 以外の <footer> は出力に含めない。年号の重複を防ぐため）。
+5. h1 は hero 由来のもの1つだけになるようにする（hero に h1 が無ければそのまま。h1 を新規に作らない）。
+6. 各セクションの間は結合したまま（余計なラッパー div を追加しない）。
+
+【完了基準】
+- `bun run build.ts` がエラーなく終了し `index.html` が生成される。
+- index.html 内に `cdn.tailwindcss.com` の <script> が**ちょうど1つ**、<header> は nav の1つ、<footer> は footer.html 由来の1つ。
+- ナビのアンカー #about #skills #works #contact に対応する id を持つ section がすべて存在する。
+- 生成された index.html をブラウザで開くと10ブロックが上から順に表示され、375px / 1280px 双方で崩れない。

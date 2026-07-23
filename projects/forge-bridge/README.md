@@ -1,17 +1,29 @@
 # forge-bridge（WSL2版）
 
-ローカルの Ollama モデル（作業者）と Claude Code（監督）をつなぐ連携機構。
-サービス非依存の素の配管であり、後から任意の開発タスクを載せて使う。
+ローカルの Ollama モデル（**作業者**）と Claude Code（**監督**）をつなぐ連携基盤。
+サービスに依存しない素の配管であり、任意の開発タスクを載せて使う。
 
 > 元は macOS で構築したものを、Windows 11 + WSL2 (Ubuntu) 環境に移植・再構築した。
-> 環境構築の手順は **[SETUP.md](SETUP.md)** を参照。
+
+## ドキュメントの読み方
+
+| 知りたいこと | 読む文書 |
+|--------------|----------|
+| 何ができるか・どう使うか | この README |
+| 同じ環境をゼロから作る手順 | [SETUP.md](SETUP.md) |
+| なぜこの設計か・今後どこへ向かうか | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| いまの現在地・決定の記録・走行履歴 | [SYNC.md](SYNC.md)（正典） |
 
 ## 役割分担
 
-- **qwen2.5-coder:7b（ローカル・無料・RTX 3070 Ti で全量GPU動作）** … 細分化した1タスクを実装する作業者
-- **Claude Code（`claude -p`）** … 区切り（チェックポイント）で成果を読み、合否と次アクションを返す監督
+- **qwen2.5-coder:7b**（ローカル・無料・RTX 3070 Ti で全量GPU動作）
+  … 細分化した1タスクを実装する作業者
+- **Claude Code**（`claude -p`）
+  … 区切り（チェックポイント）で成果を読み、合否と次アクションを返す監督
 
-人間（あなた）の承認プロンプトは挟まない。ただし Claude のレビューゲートは残す、という設計。
+人間の承認プロンプトは挟まない。ただし Claude のレビューゲートは残す、という設計。
+運用ルールは実データで更新している（新規1ファイル=qwen／既存改修・設計・レビュー=Claude／
+差戻しdriveは1巡まで。詳細は SYNC.md の決定事項ログ）。
 
 ## 構成
 
@@ -29,7 +41,7 @@ forge-bridge/
 ├── logs/                             # 全やり取りの自動ログ（監査証跡）+ drive-*.md レポート
 ├── tasks/                            # タスク定義（*.task）。ドライバが1件ずつ処理する
 ├── work/                             # ドライバの作業場（WORK_REPO未設定時のscratch）
-├── SYNC.md                           # あなた⇄Claude の同期ドキュメント
+├── SYNC.md                           # あなた⇄Claude の同期ドキュメント（正典）
 └── README.md
 ```
 
@@ -75,7 +87,7 @@ bash bin/run_task.sh "設定を読む load_config() を書いて" config/worker.
 
 `tasks/*.task` を1件ずつ qwen に実装させ、チェックポイントで Claudeゲートに通す。
 PASS ならコミット、`MAX_RETRIES` 回の差し戻しでも詰まったら `[NEEDS-REVIEW]` として
-退避コミットし次へ進む（＝翌朝あなたが見る対象）。人間の承認は挟まない。
+退避コミットし、次へ進む（＝翌朝あなたが見る対象）。人間の承認は挟まない。
 
 タスクファイルの形式:
 
@@ -90,11 +102,19 @@ Write a Python function slugify(s) that ...   ← qwen への指示
 ```bash
 python3 bin/drive.py            # 手動で1回走らせる
 bash bin/run_overnight.sh       # 夜間実行の入口（ログ複製付き）
+
+# 時間窓（02:00–09:00）の外で手動走行したいとき（環境変数が worker.env に優先）
+NIGHT_START=0 NIGHT_END=24 python3 bin/drive.py
 ```
 
 作業は `WORK_REPO`（未設定なら `work/scratch` の使い捨てリポジトリ）で行い、
 **push は一切しない**。結果は `git -C <work> log --oneline` と `logs/drive-*.md` で確認。
 消化済みタスクは `.done` / `.needs-review` にリネームされ、再走行では処理されない。
+
+**タスクの書き方のコツ（実データで実証済み）**: qwen の弱点は言語を問わず
+「仕様に明記された具体値の脱落」（TS型キャスト・import整合・Tailwind の grid 指定・DOM配置）。
+仕様に具体値を明記するほど一発PASS率が上がる。差戻すときはゲートの NEXT を
+タスク文言の「厳守要件」セクションに昇格して再投入する（2/3が一発PASSした実績）。
 
 ### 5. 毎晩の自動起動（Mac版 launchd 相当）
 
@@ -119,12 +139,13 @@ powershell -ExecutionPolicy Bypass -File register_overnight_task.ps1 -Time 02:00
 | `NUM_CTX` | `16384` | コンテキスト長。**16384 でも全量GPUに載ることを実測確認**（下記参照） |
 | `TEMPERATURE` | `0.1` | 低温度で決定的に |
 | `NUM_PREDICT` | `4096` | 1回の最大生成トークン |
-| `WORK_REPO` | `$HOME/projects/forge-app` | ドライバの対象 git リポジトリ。空なら `work/scratch` |
+| `WORK_REPO` | `$HOME/projects/forge-portfolio` | ドライバの対象 git リポジトリ。空なら `work/scratch` |
 | `MAX_RETRIES` | `2` | 1タスクのゲート差し戻し上限。超えたら退避 |
 | `MAX_TASKS` | `50` | 1走行で処理する最大タスク数 |
 | `MAX_MINUTES` | `480` | 1走行の最大経過時間（分） |
+| `NIGHT_START` / `NIGHT_END` | `2` / `9` | 稼働時間窓（24h表記）。`0` / `24` で常時 |
 
-> **NUM_CTX の根拠（2026-07-19 実測で更新）**: このマシンは RTX 3070 Ti (VRAM 8GB)。
+> **NUM_CTX の根拠（2026-07-19 実測）**: このマシンは RTX 3070 Ti (VRAM 8GB)。
 > qwen2.5-coder:7b を各コンテキスト長で走らせ `ollama ps` を確認した結果：
 >
 > | num_ctx | SIZE | PROCESSOR |
@@ -152,7 +173,19 @@ Mac版構築時に踏んだ実測の落とし穴。WSL でも同じ挙動のた�
 - **ツールとcwdも封じる。** `--tools ""` で全ツール無効化、空の一時ディレクトリを cwd に
   して、探索されても何も読めない状態にする。
 - 補足: `--tools ""`（全ツール無効）は Mac版 CLI 2.1.187 で実在を確認。WSL版 CLI 2.1.214 でも
-  スモークで動作確認済みか SYNC.md の検証記録を参照。
+  スモークで動作確認済みかは SYNC.md の検証記録を参照。
+
+## ゲートの限界（実害から学んだこと）
+
+ゲートは**コードしか読めない**。HTML の「表示が崩れていないこと」のような描画要件は
+コードレビューでは担保できず、実際に統合LPで中央寄せ崩れを見逃した（2026-07-23、
+SYNC.md チェックポイント記録参照）。HTML系の成果物は playwright のスクリーンショットで
+実写確認する:
+
+```bash
+npx playwright screenshot --viewport-size=1280,2400 --full-page <URL> out.png
+npx playwright screenshot --viewport-size=375,1800  --full-page <URL> mobile.png
+```
 
 ## WSL固有の注意（このマシンの実測）
 
@@ -162,17 +195,19 @@ Mac版構築時に踏んだ実測の落とし穴。WSL でも同じ挙動のた�
   常駐させたいものは systemd サービス（ollama は導入済み）か、呼び出し元プロセスを生かし続けること。
 - **Windows側で編集したスクリプトは CRLF 改行になりがち。** 実行エラーが出たら
   `sed -i 's/\r$//' <file>` で除去する。
+- **WSL内のサーバに Windows ブラウザからアクセスするなら `--bind 0.0.0.0` で立てる。**
+  127.0.0.1 バインドは localhost 転送が効かない構成がある。
 - Linux には `timeout` コマンドがあるが、Mac 互換の経緯でタイムアウトは Python 側で実装している。
 
-## まだ無いもの
+## 現在地と次の課題
 
-- **task 23: マルチターン＝真のセッション化**（session_id・過去ターン送信・セッション一覧UI・num_ctx16384）。
-  既存多ファイル改修。次の主目標。詳細は SYNC.md。
-- **夜間ゲート Phase2: 週次50%ガード**（`usage.jsonl` の実消費を1〜2週ためて予算化 → 50%超でスキップ）。実データ待ち。
-- bridge リポジトリ自体の git init/commit は未実施。
+現在地の詳細（フェーズ・燃費・走行履歴）は **SYNC.md** を正とする。要約すると:
 
-> **完了済み（2026-07-19）**: スケジューラ登録（今夜02:00〜稼働）／Playground MVP＋コックピット（tasks/dashboard/chat）
-> ＋チャットUX（テーマ・Markdown・レイアウト・履歴削除）＋タスク本線(22)＋自己説明systemプロンプト＋夜間ゲートPhase1。
+- **完了**: フェーズ1 = Ollama Playground（チャット/コックピット/セッション化）、
+  フェーズ2 = forge-portfolio 商用第1弾（実職歴データ入りLP、9ブロック＋統合 index.html）
+- **次の課題**: 夜間ゲート Phase2（週次50%ガード、`usage.jsonl` の実データ蓄積中）／
+  HTML系タスクのスクショ付きレビュー（Phase3候補）／ブロックキット第2弾／
+  学習ロードマップ段階2以降（ARCHITECTURE.md 参照）
 
 ## 検証済み
 
@@ -181,4 +216,6 @@ Mac版構築時に踏んだ実測の落とし穴。WSL でも同じ挙動のた�
   「作業単位を細かく切る」効果を確認: qwen はモニタ本体では詰まった macOS の `vm_stat` パースを、関数単位に絞ると一発で通した。
 - **2026-07-18（WSL版）**: 本READMEの構成で再構築。検証状況は SYNC.md の実行ログを参照。
 - **2026-07-19**: 夜間ゲートPhase1（時間窓02–09＋gate燃費記録＋燃費カード）実装・実証。NUM_CTX 16384 の全量GPU動作を実測。
-  task22 で分担実装ループ（qwen骨格→Claudeゲート→修正）を実運用。チャットにプロジェクト自己説明のsystemプロンプト注入。詳細は SYNC.md。
+  task22 で分担実装ループ（qwen骨格→Claudeゲート→修正）を実運用。チャットにプロジェクト自己説明のsystemプロンプト注入。
+- **2026-07-22〜23**: forge-portfolio で HTML/Tailwind カテゴリの適性データ取得。差戻し戦略
+  （厳守要件昇格）の有効性と限界（2巡目退行）を実証。playwright スクショ検証を導入。詳細は SYNC.md。

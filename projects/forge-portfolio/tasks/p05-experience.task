@@ -1,0 +1,17 @@
+TARGET: blocks/experience.html
+---
+【共通制約 / 厳守】
+- 出力は完全な単一HTMLファイルの中身のみ。説明文・マークダウンのコードフェンス(```)は一切出力しない。
+- HTML5。<head>で Tailwind を CDN 読込: <script src="https://cdn.tailwindcss.com"></script>
+- Google Fonts で Inter を読み込み、body に font-sans（Inter）を適用。
+- 配色: 中立グレー(slate/zinc) + アクセント1色 indigo-600（hover: indigo-700）。ダークモードは不要。
+- 【レスポンシブ必須】モバイルファースト。多カラム/グリッド/横並びのレイアウトは、必ずモバイル(375px)で1カラムに縦積みし、sm/md/lg 接頭辞で段階的にカラム/横並びへ広げること（例: グリッドは `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`、2カラムは `flex-col md:flex-row`）。375px で要素が潰れる/はみ出すのは不可。見出しもレスポンシブに（例 text-3xl md:text-4xl）。
+- 内容の横幅は中央寄せコンテナ（例 max-w-5xl mx-auto px-4）に収める。
+- セマンティックHTML（適切な見出し階層、nav/section/footer 等）。画像は https://placehold.co のプレースホルダを使い alt を必ず付ける。
+- 依存は Tailwind CDN と Google Fonts のみ。JS ライブラリ/フレームワークは使わない（開閉等でJSが要る場合のみ最小の素のJS）。
+- 日本語の自然なダミー内容を入れる（転職用の個人ポートフォリオ想定）。
+- 単体でブラウザに開いて成立する完全なHTMLにする（ヘッダーは<header>、フッターは<footer>、その他は単一の<section>）。
+- 【完了基準】375px と 1280px の両方で崩れず、指定のセクションが意味的に成立し、Tailwind CDN のみで単体表示できること。
+
+【このブロックの仕様】
+職歴の <section id="experience">。見出し『Experience』。縦のタイムラインで会社3社分（会社名 / 期間 / 役割 / 主な成果を2〜3項目）。モバイルでも縦タイムラインとして成立させる。

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポートフォリオ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="font-sans bg-slate-100 text-slate-900">
+<header class="sticky top-0 z-50 bg-zinc-200/70 backdrop-blur-lg flex items-center justify-between px-4 py-2 max-w-5xl mx-auto">
+        <div>
+            <a href="#" class="text-xl font-bold">水島 佑</a>
+        </div>
+        <nav id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-zinc-100 shadow-lg space-y-4 p-4">
+            <a href="#about" class="block text-indigo-600 hover:text-indigo-700">About</a>
+            <a href="#skills" class="block text-indigo-600 hover:text-indigo-700">Skills</a>
+            <a href="#works" class="block text-indigo-600 hover:text-indigo-700">Works</a>
+            <a href="#contact" class="block text-indigo-600 hover:text-indigo-700">Contact</a>
+        </nav>
+        <nav class="hidden md:flex space-x-4">
+            <a href="#about" class="text-indigo-600 hover:text-indigo-700">About</a>
+            <a href="#skills" class="text-indigo-600 hover:text-indigo-700">Skills</a>
+            <a href="#works" class="text-indigo-600 hover:text-indigo-700">Works</a>
+            <a href="#contact" class="text-indigo-600 hover:text-indigo-700">Contact</a>
+        </nav>
+        <button id="hamburger" class="md:hidden text-slate-900 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+            </svg>
+        </button>
+    </header><script>
+        document.getElementById('hamburger').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    </script>
+<section class="container mx-auto px-4 py-20 flex items-center justify-between max-w-5xl scroll-mt-20">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+            <img src="https://placehold.co/300" alt="プロフィール画像" class="w-40 h-40 rounded-full md:w-56 md:h-56">
+            <div class="flex flex-col space-y-4 text-center md:text-left max-w-md">
+                <h1 class="text-4xl md:text-5xl font-bold">水島 佑</h1>
+                <p class="text-xl font-semibold">バックエンドエンジニア（Go）/ インフラ / AI開発環境</p>
+                <p>仮想化インフラの設計・構築から Go バックエンド開発へ転身。決済基盤・クラウドサービスの開発を経て、現在は情報システム部門の立ち上げと AI 駆動開発環境の整備を推進しています。</p>
+                <div class="flex space-x-4">
+                    <a href="#contact" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg">お問い合わせ</a>
+                    <a href="https://github.com/mizushima-task" target="_blank" rel="noopener" class="text-gray-800 border-b border-gray-800 hover:text-indigo-600">GitHub を見る</a>
+                </div>
+            </div>
+        </div>
+    </section>
+<section id="about" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 max-w-5xl mx-auto px-4 py-12 scroll-mt-20">
+<h2 class="col-span-full text-2xl md:text-3xl font-bold mb-4">About</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md space-y-3">
+                <p>水島 佑（みずしま たすく）です。仮想化基盤の設計・構築・運用を約4年半経験したのち、IaC の普及を機に2019年にプログラマへ転身。Go によるバックエンド開発（クラウドサービスの通知API、7つの決済手段を集約する決済共通基盤など）を担ってきました。</p>
+                <p>現在は事業会社で情報システム部門をゼロから立ち上げ、ISMS 管理責任者・IT統制の整備を推進。全社の AI 開発環境（Atlassian × Claude × MCP）を整備し、AI 主体でプロダクト開発が回る土台づくりに取り組んでいます。</p>
+            </div>
+            <ul class="bg-white p-6 rounded-lg shadow-md space-y-2">
+                <li><strong>所在地:</strong> 東京都</li>
+                <li><strong>職種:</strong> バックエンド / インフラ / 情シス・AI環境整備</li>
+                <li><strong>得意領域:</strong> Go・クラウド（Google Cloud）・決済基盤・AI駆動開発の環境設計</li>
+                <li><strong>経験年数:</strong> IT業界12年（開発7年）</li>
+            </ul>
+        </section>
+<section class="max-w-5xl mx-auto px-4 py-12 scroll-mt-20" id="skills">
+        <h2 class="text-2xl md:text-3xl font-bold mb-6">Skills</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <h3 class="text-xl font-bold mb-2">言語</h3>
+                <div class="flex flex-wrap gap-2">
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">Go</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">TypeScript</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">JavaScript</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">SQL</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">HTML/CSS</p>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-2">フレームワーク</h3>
+                <div class="flex flex-wrap gap-2">
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">echo / gin</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">React</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">Next.js</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">GraphQL</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">gorm</p>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-2">ツール・インフラ</h3>
+                <div class="flex flex-wrap gap-2">
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">Google Cloud</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">Docker</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">Kubernetes</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">MySQL</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">VMware</p>
+                    <p class="bg-indigo-600 text-white rounded-full px-3 py-1 text-sm hover:bg-indigo-700">Claude / MCP</p>
+                </div>
+            </div>
+        </div>
+    </section>
+<section id="experience" class="max-w-5xl mx-auto px-4 py-12 scroll-mt-20">
+        <h2 class="text-2xl md:text-3xl font-bold mb-10">Experience</h2>
+        <ol class="relative border-l-2 border-indigo-600 pl-6 md:pl-8 space-y-10">
+            <li class="relative">
+                <span class="absolute -left-[31px] md:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-slate-100" aria-hidden="true"></span>
+                <article class="bg-white rounded-lg shadow p-5 md:p-6">
+                    <header class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-3">
+                        <h3 class="text-lg font-semibold">株式会社BLAM</h3>
+                        <span class="text-sm text-slate-500">2024年7月 〜 現在（正社員）</span>
+                    </header>
+                    <p class="text-sm font-medium text-indigo-600 mb-2">情報システム部門責任者 / QAチーム担当（兼任）</p>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-sm md:text-base">
+                        <li>IPO準備に伴う情報システム部門をゼロから立ち上げ、約1年で運用体制を整備</li>
+                        <li>ISMS管理責任者として施策推進。IT統制規程・RCMの整備、MDMによる端末統制</li>
+                        <li>全社AI環境を整備（Atlassian製品への統一移行、Claude+MCPコネクタ提供、AI利活用ガイドライン策定）</li>
+                        <li>QAチームでAI駆動開発の土台づくり: ドメインモデリング再実施、AI主体でPR作成まで回る開発環境を構築</li>
+                    </ul>
+                </article>
+            </li>
+            <li class="relative">
+                <span class="absolute -left-[31px] md:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-slate-100" aria-hidden="true"></span>
+                <article class="bg-white rounded-lg shadow p-5 md:p-6">
+                    <header class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-3">
+                        <h3 class="text-lg font-semibold">株式会社モンスターラボ</h3>
+                        <span class="text-sm text-slate-500">2021年4月 〜 2024年6月（業務委託）</span>
+                    </header>
+                    <p class="text-sm font-medium text-indigo-600 mb-2">バックエンドエンジニア（決済）/ スクラムマスター兼任</p>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-sm md:text-base">
+                        <li>動画配信プラットフォームで7つの決済手段を集約する決済共通基盤を初期開発から担当</li>
+                        <li>日本・ベトナムの共同開発体制で、設計と金額まわりのクリティカルな実装を担当し予定期日にリリース</li>
+                        <li>決済開発チームの代表として顧客との開発計画すり合わせ・実装方針策定をスクラムマスターとして実装と兼任</li>
+                    </ul>
+                </article>
+            </li>
+            <li class="relative">
+                <span class="absolute -left-[31px] md:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-slate-100" aria-hidden="true"></span>
+                <article class="bg-white rounded-lg shadow p-5 md:p-6">
+                    <header class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-3">
+                        <h3 class="text-lg font-semibold">フリーランス（個人事業主）</h3>
+                        <span class="text-sm text-slate-500">2020年1月 〜 2021年3月</span>
+                    </header>
+                    <p class="text-sm font-medium text-indigo-600 mb-2">Goバックエンドエンジニア</p>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-sm md:text-base">
+                        <li>クラウドサービスの障害・メンテナンス通知APIを設計・実装（Go / Kubernetes / Kafka）</li>
+                        <li>複業マッチング「カイコク」のリニューアルで、クリーンアーキテクチャによるGoバックエンド設計とDB再設計を3ヶ月で完遂</li>
+                        <li>ペットフードECで Stripe を軸にしたサブスクリプション決済・外部API連携を開発</li>
+                    </ul>
+                </article>
+            </li>
+            <li class="relative">
+                <span class="absolute -left-[31px] md:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-slate-100" aria-hidden="true"></span>
+                <article class="bg-white rounded-lg shadow p-5 md:p-6">
+                    <header class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 mb-3">
+                        <h3 class="text-lg font-semibold">株式会社エイプリルナイツ</h3>
+                        <span class="text-sm text-slate-500">2015年8月 〜 2019年12月（正社員）</span>
+                    </header>
+                    <p class="text-sm font-medium text-indigo-600 mb-2">インフラエンジニア（仮想基盤の設計・構築・運用）→ Goバックエンド</p>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1 text-sm md:text-base">
+                        <li>大手精密機器メーカー・大手SIer・メガバンク等の仮想基盤（VMware / RHEL / CentOS）を設計から運用まで支援</li>
+                        <li>サーバOS全般・ストレージ・ネットワーク機器の運用を約4年半経験</li>
+                        <li>2019年4月からクラウドサービスのGoバックエンド開発に転向し、プログラマへキャリアチェンジ</li>
+                    </ul>
+                </article>
+            </li>
+        </ol>
+    </section>
+<section id="works" class="max-w-5xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-12 scroll-mt-20">
+<h2 class="col-span-full text-2xl md:text-3xl font-bold mb-4">Works</h2>
+        <div class="bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow">
+            <img src="https://placehold.co/300x200?text=forge" alt="forge — ローカルLLM自律開発基盤のサムネイル" class="w-full h-auto mb-4">
+            <h2 class="text-xl font-bold">forge — ローカルLLM自律開発基盤</h2>
+            <p class="mb-4">ローカルLLM（qwen2.5-coder）が実装し、Claude が夜間にレビュー・合否判定する自律開発パイプライン。タスク投入から実装・ゲート・コミットまで無人で回る個人開発プロジェクトです。</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">TypeScript</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Bun</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Ollama</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Claude</span>
+            </div>
+            <a href="https://github.com/mizushima-task/forge" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-700">GitHub で見る ↗</a>
+        </div>
+        <div class="bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow">
+            <img src="https://placehold.co/300x200?text=Payment" alt="決済共通基盤のサムネイル" class="w-full h-auto mb-4">
+            <h2 class="text-xl font-bold">決済共通基盤の開発</h2>
+            <p class="mb-4">動画配信プラットフォームで7つの決済手段のインターフェースを1つに集約する共通基盤を初期開発から担当。日本・ベトナムの共同開発体制で予定期日にリリースし、安定稼働まで見届けました。</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Go</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">GraphQL</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Google Cloud</span>
+            </div>
+            <a href="#experience" class="text-indigo-600 hover:text-indigo-700">詳細（職歴）</a>
+        </div>
+        <div class="bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow">
+            <img src="https://placehold.co/300x200?text=KAIKOKU" alt="カイコクリニューアルのサムネイル" class="w-full h-auto mb-4">
+            <h2 class="text-xl font-bold">複業マッチング「カイコク」リニューアル</h2>
+            <p class="mb-4">Rails+Vue のプロトタイプを Go+React へ再設計。クリーンアーキテクチャによるバックエンド設計と DB 再設計、管理画面の設計〜運用確立までを3ヶ月で担当しました。</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Go</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">React</span>
+                <span class="bg-indigo-600 text-white px-2 py-1 rounded-full">Google Cloud</span>
+            </div>
+            <a href="#experience" class="text-indigo-600 hover:text-indigo-700">詳細（職歴）</a>
+        </div>
+    </section>
+<section id="education" class="max-w-5xl mx-auto px-4 py-12 scroll-mt-20">
+<h2 class="col-span-full text-2xl md:text-3xl font-bold mb-4">Education</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-lg shadow-md hover:bg-indigo-600 hover:text-white transition duration-300 group">
+                <h2 class="text-xl font-bold mb-2">北海道情報専門学校 システムエンジニア科</h2>
+                <p class="text-gray-700 group-hover:text-white">2011年4月 - 2014年3月（3年制）</p>
+                <p class="text-slate-600 group-hover:text-white">システム開発の基礎からプログラミング・ネットワークまでを体系的に学習しました。</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md hover:bg-indigo-600 hover:text-white transition duration-300 group">
+                <h2 class="text-xl font-bold mb-2">応用情報技術者試験 合格</h2>
+                <p class="text-gray-700 group-hover:text-white">2012年</p>
+                <p class="text-slate-600 group-hover:text-white">在学中に取得。ITの基礎理論から開発・マネジメントまでの応用知識を証明する国家資格です。</p>
+            </div>
+        </div>
+    </section>
+<section id="contact" class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-8 max-w-5xl mx-auto px-4 scroll-mt-20">
+<h2 class="col-span-full text-2xl md:text-3xl font-bold mb-4">Contact</h2>
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold mb-4">お問い合わせ</h2>
+            <p>フォームまたは GitHub からご連絡ください。</p>
+            <ul class="mt-4 space-y-2">
+                <li><a href="https://github.com/mizushima-task" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-700">GitHub: mizushima-task</a></li>
+                <li><a href="https://github.com/mizushima-task/forge" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-700">注目プロジェクト: forge（ローカルLLM自律開発基盤）</a></li>
+            </ul>
+        </div>
+        <form action="#" method="post" class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold mb-4">メッセージを送る</h2>
+            <div class="mb-4">
+                <label for="name" class="block text-sm font-medium text-slate-700">名前</label>
+                <input type="text" id="name" name="name" class="mt-1 block w-full px-3 py-2 border border-indigo-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm">
+            </div>
+            <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-slate-700">メール</label>
+                <input type="email" id="email" name="email" class="mt-1 block w-full px-3 py-2 border border-indigo-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm">
+            </div>
+            <div class="mb-4">
+                <label for="message" class="block text-sm font-medium text-slate-700">本文</label>
+                <textarea id="message" name="message" rows="3" class="mt-1 block w-full px-3 py-2 border border-indigo-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-600 focus:border-indigo-600 sm:text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">送信</button>
+        </form>
+    </section>
+<footer class="container mx-auto px-4 py-6 flex flex-col items-center space-y-4">
+        <nav class="flex flex-col items-center space-y-2">
+            <a href="#about" class="text-indigo-600 hover:text-indigo-700">About</a>
+            <a href="#skills" class="text-indigo-600 hover:text-indigo-700">Skills</a>
+            <a href="#works" class="text-indigo-600 hover:text-indigo-700">Works</a>
+            <a href="#contact" class="text-indigo-600 hover:text-indigo-700">Contact</a>
+        </nav>
+        <div class="flex space-x-4">
+            <a href="https://github.com/mizushima-task" target="_blank" rel="noopener" class="text-gray-500 hover:text-indigo-600">GitHub</a>
+        </div>
+        <p class="text-sm text-center">© 2026 水島 佑. All rights reserved.</p>
+    </footer>
+</body>
+</html>

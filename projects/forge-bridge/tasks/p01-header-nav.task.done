@@ -1,0 +1,26 @@
+TARGET: blocks/header-nav.html
+---
+【共通制約 / 厳守】
+- 出力は完全な単一HTMLファイルの中身のみ。説明文・マークダウンのコードフェンス(```)は一切出力しない。
+- HTML5。<head>で Tailwind を CDN 読込: <script src="https://cdn.tailwindcss.com"></script>
+- Google Fonts で Inter を読み込み、body に font-sans（Inter）を適用。
+- 配色: 中立グレー(slate/zinc) + アクセント1色 indigo-600（hover: indigo-700）。ダークモードは不要。
+- 【レスポンシブ必須】モバイルファースト。多カラム/グリッド/横並びのレイアウトは、必ずモバイル(375px)で1カラムに縦積みし、sm/md/lg 接頭辞で段階的にカラム/横並びへ広げること。375px で要素が潰れる/はみ出すのは不可。見出しもレスポンシブに（例 text-3xl md:text-4xl）。
+- 内容の横幅は中央寄せコンテナ（例 max-w-5xl mx-auto px-4）に収める。
+- セマンティックHTML（適切な見出し階層、nav/section/footer 等）。
+- 依存は Tailwind CDN と Google Fonts のみ。JS ライブラリ/フレームワークは使わない（開閉等でJSが要る場合のみ最小の素のJS）。
+- 日本語の自然なダミー内容を入れる（転職用の個人ポートフォリオ想定）。
+- 単体でブラウザに開いて成立する完全なHTMLにする。
+- 【完了基準】375px と 1280px の両方で崩れず、指定のセクションが意味的に成立し、Tailwind CDN のみで単体表示できること。
+
+【このブロックの仕様】
+画面上部に固定される <header> のナビゲーション。左に名前/ロゴ、右に About / Skills / Works / Contact へのアンカーリンク（href はそれぞれ #about #skills #works #contact）。モバイル幅ではハンバーガーボタンで開閉するメニュー（最小限の素のJSで toggle）。sticky top-0 z-50、半透明+ぼかし背景(backdrop-blur)。
+
+【DOM構造 / 厳守（前回差戻しの修正要件）】
+前回はデスクトップ用ナビが <header> の外の <section> に置かれ不合格だった。以下の構造を必ず守ること:
+1. ナビゲーションは全て <header> の内側に置く。<header> の外に <section> や <nav> を作らない。
+2. <header> 直下のコンテナは `flex items-center justify-between` とし、左=ロゴ、右=ナビ領域。
+3. デスクトップ用ナビ: `<nav class="hidden md:flex ...">`（md以上で表示、ヘッダー右側に横並び）。
+4. ハンバーガーボタン: `class="md:hidden ..."`（md未満のみ表示、ヘッダー右側）。
+5. モバイル開閉メニュー: <header> 内に置き、初期は hidden。ボタンの素のJSで toggle。
+6. つまり同じヘッダー右側に「hidden md:flex のデスクトップnav」と「md:hidden のハンバーガー」が共存する。375px と 1280px の両方で右側にナビ手段が見えることを確認する。

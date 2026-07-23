@@ -1,0 +1,23 @@
+TARGET: blocks/experience.html
+---
+【共通制約 / 厳守】
+- 出力は完全な単一HTMLファイルの中身のみ。説明文・マークダウンのコードフェンス(```)は一切出力しない。
+- HTML5。<head>で Tailwind を CDN 読込: <script src="https://cdn.tailwindcss.com"></script>
+- Google Fonts で Inter を読み込み、body に font-sans（Inter）を適用。
+- 配色: 中立グレー(slate/zinc) + アクセント1色 indigo-600（hover: indigo-700）。ダークモードは不要。
+- 【レスポンシブ必須】モバイルファースト。375px で要素が潰れる/はみ出すのは不可。見出しもレスポンシブに。
+- 内容の横幅は中央寄せコンテナ（例 max-w-5xl mx-auto px-4）に収める。
+- セマンティックHTML（適切な見出し階層、nav/section/footer 等）。
+- 依存は Tailwind CDN と Google Fonts のみ。JS は使わない。
+- 日本語の自然なダミー内容を入れる（転職用の個人ポートフォリオ想定）。
+- 単体でブラウザに開いて成立する完全なHTMLにする（本体は単一の <section>）。
+- 【完了基準】375px と 1280px の両方で崩れず、指定のセクションが意味的に成立し、Tailwind CDN のみで単体表示できること。
+
+【このブロックの仕様】
+職歴の <section id="experience">。縦のタイムラインで会社3社分（会社名 / 期間 / 役割 / 主な成果を2〜3項目）。モバイルでも縦タイムラインとして成立させる。
+
+【見出しと箇条書き / 厳守（前回差戻しの修正要件）】
+前回は指定見出しの欠落と箇条書きの記号消失で不合格だった。以下を必ず守ること:
+1. <section id="experience"> の冒頭に **`<h2 class="text-2xl md:text-3xl ...">Experience</h2>`** を必ず置く（英語表記 "Experience" 固定。「経験」等への言い換え禁止。h1は使わない）。
+2. 各社の「主な成果」は `<ul>` で書き、**`class="list-disc list-inside"`** を必ず付ける（Tailwind の preflight で行頭記号が消えるため。付けないと箇条書きに見えない）。
+3. フッター等に年を書く場合は 2026 とする（2023 等の古い年は禁止）。

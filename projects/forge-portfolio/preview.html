@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>forge-portfolio — 中間成果物プレビュー</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+  header.page { padding: 16px 24px; background: #0f172a; color: #f8fafc; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header.page h1 { font-size: 18px; margin: 0; }
+  header.page .meta { font-size: 12px; color: #94a3b8; }
+  .controls { padding: 12px 24px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .controls button { padding: 4px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; }
+  .controls button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .block { margin: 0 24px 32px; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .block-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #e2e8f0; }
+  .block-head h2 { font-size: 14px; margin: 0; font-family: ui-monospace, monospace; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .done { background: #dcfce7; color: #166534; }
+  .revise { background: #fef3c7; color: #92400e; }
+  .fixed { background: #e0e7ff; color: #3730a3; }
+  .note { font-size: 12px; color: #64748b; margin-left: auto; }
+  iframe { width: 100%; height: 480px; border: 0; display: block; background: #fff; transition: width .2s; }
+  .mobile iframe { width: 375px; margin: 0 auto; border-left: 1px dashed #cbd5e1; border-right: 1px dashed #cbd5e1; }
+  a.open { font-size: 12px; color: #4f46e5; text-decoration: none; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>forge-portfolio — 中間成果物プレビュー（9ブロック）</h1>
+  <span class="meta">2026-07-23 時点 / 実職務経歴データ反映済み（testimonials は方針により削除）</span>
+</header>
+<div class="controls">
+  表示幅:
+  <button class="active" onclick="setWidth(false, this)">デスクトップ</button>
+  <button onclick="setWidth(true, this)">モバイル 375px</button>
+</div>
+<div id="list"></div>
+<script>
+const blocks = [
+  { file: "header-nav.html",   status: "done",   note: "再走行で一発PASS（07-23）" },
+  { file: "hero.html",         status: "done",   note: "手動検証済み（07-21）" },
+  { file: "about.html",        status: "done",   note: "drive一発PASS" },
+  { file: "skills.html",       status: "done",   note: "再走行で一発PASS（07-23）" },
+  { file: "experience.html",   status: "fixed",  note: "Claude手実装（07-23・差戻し2巡目）" },
+  { file: "projects.html",     status: "done",   note: "drive一発PASS" },
+  { file: "education.html",    status: "done",   note: "drive一発PASS" },
+  { file: "contact.html",      status: "done",   note: "drive一発PASS" },
+  { file: "footer.html",       status: "done",   note: "drive一発PASS" },
+];
+const label = { done: "DONE", revise: "REVISE中", fixed: "FIXED" };
+document.getElementById("list").innerHTML = blocks.map(b => `
+  <section class="block">
+    <div class="block-head">
+      <h2>blocks/${b.file}</h2>
+      <span class="badge ${b.status}">${label[b.status]}</span>
+      <span class="note">${b.note}</span>
+      <a class="open" href="blocks/${b.file}" target="_blank">単体で開く ↗</a>
+    </div>
+    <iframe src="blocks/${b.file}" loading="lazy" title="${b.file}"></iframe>
+  </section>`).join("");
+function setWidth(mobile, btn) {
+  document.querySelectorAll(".block").forEach(el => el.classList.toggle("mobile", mobile));
+  document.querySelectorAll(".controls button").forEach(el => el.classList.remove("active"));
+  btn.classList.add("active");
+}
+</script>
+</body>
+</html>
